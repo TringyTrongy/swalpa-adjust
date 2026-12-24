@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Road, arrivals, MIXES, KINDS, WIDTH, LANE, STEP, GREEN, CYCLE } from '../src/road.js';
+/** Run one road for so many seconds and look at it at every step. */
+function run({ lanes, mix = MIXES.bikes, flow = 5000, seed = 7, secs = 300, cow, look = () => {} }) { const next = arrivals(seed), r = new Road(lanes); if (cow) r.sit(...cow); let a = next(mix, flow), sent = 0; for (let i = 0; i < secs / STEP; i++) { while (a.at <= r.time + 5) { r.add(a); sent++; a = next(mix, flow); } r.step(); look(r); } return { r, sent }; }
+const both = [true, false];
+test('no two vehicles ever touch, with and without a cow', () => { for (const lanes of both) for (const mix of Object.values(MIXES)) for (const cow of [null, [-45, 5.25]]) run({ lanes, mix, cow, secs: 180, look: (r) => assert.equal(r.crashes(), 0) }); });
+test('nobody leaves the road', () => { for (const lanes of both) run({ lanes, look: (r) => { for (const c of r.cars) assert.ok(c.y - c.w / 2 >= -1e-9 && c.y + c.w / 2 <= WIDTH + 1e-9); } }); });
+test('nobody goes backwards or over their own top speed', () => { for (const lanes of both) run({ lanes, look: (r) => { for (const c of r.cars) assert.ok(c.v >= 0 && c.v <= c.v0 + 1e-9); } }); });
+test('nobody crosses the line once the light has been red for two seconds', () => { for (const lanes of both) { let last = 0; run({ lanes, look: (r) => { const t = r.time % CYCLE; if (t > GREEN + 2 && t < CYCLE - 0.2) assert.equal(r.through, last, `at ${r.time.toFixed(1)}`); last = r.through; } }); } });
+test('both roads get the same vehicles at the same times', () => { const a = arrivals(3), b = arrivals(3); for (let i = 0; i < 500; i++) assert.deepEqual(a(MIXES.cars, 4000), b(MIXES.cars, 4000)); });
+test('nobody disappears', () => { for (const lanes of both) { const { r, sent } = run({ lanes }); const passed = r.cars.filter((c) => c.x > 0).length; assert.equal(r.through + r.wait.length + r.cars.length - passed, sent); } });
+test('the traffic matches the mix and the rate asked for', () => { const next = arrivals(11), n = {}, N = 20000; let a; for (let i = 0; i < N; i++) { a = next(MIXES.bikes, 3600); n[a.kind] = (n[a.kind] || 0) + 1; } for (const k in KINDS) assert.ok(Math.abs(n[k] / N - MIXES.bikes[k] / 100) < 0.015, k); assert.ok(Math.abs(a.at / N - 1) < 0.03); });
+test('on the lane road a vehicle at rest is in the middle of a lane, or on its way there', () => { run({ lanes: true, look: (r) => { for (const c of r.cars) { const off = Math.abs(c.goal / LANE - 0.5 - Math.round(c.goal / LANE - 0.5)); if (c.v > 5 && !c.turn) assert.ok(off < 0.35); } } }); });
+test('a cow cannot sit on somebody, and leaves when asked', () => { const { r } = run({ lanes: false, secs: 50 }); const c = r.cars.find((q) => q.x < -10); assert.equal(r.sit(c.x - 1, c.y), false); r.sit(null); assert.equal(r.cow, null); });
+test('a cow slows both roads but never jams them for good', () => { for (const lanes of both) for (const seed of [7, 14, 21]) { let n = 0, since = 0; run({ lanes, flow: 4500, seed, cow: [-45, 5.25], secs: 600, look: (r) => { if (r.through !== n) { n = r.through; since = r.time; } assert.ok(r.time - since < 90, `nothing moved after ${since.toFixed(0)} s`); } }); } });

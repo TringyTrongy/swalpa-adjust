@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swalpa adjust: one signal, two ways to drive</title>
+<meta name="description" content="The same bikes, autos, cars and buses reach the same signal on two roads. On one, everybody keeps a lane. On the other, everybody adjusts.">
+<meta name="theme-color" content="#0b5a38">
+<meta property="og:title" content="Swalpa adjust: one signal, two ways to drive">
+<meta property="og:description" content="The same traffic on two roads. On one, everybody keeps a lane. On the other, everybody adjusts.">
+<meta property="og:image" content="https://tringytrongy.github.io/swalpa-adjust/media/card.png">
+<meta property="og:url" content="https://tringytrongy.github.io/swalpa-adjust/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/tamma-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="stage">
+    <header><h1>Swalpa adjust <span lang="kn">ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್</span></h1><p id="lead">The same traffic, the same signal, two ways to drive.</p></header>
+    <div class="roads">
+      <article><h2>Everybody keeps a lane</h2><p class="score"><span><b id="n0">0</b> through</span><span><b id="w0">0</b> s average wait</span><span id="q0"></span></p><canvas id="r0" role="img" aria-label="A three lane road at a signal. Every vehicle, even a bike, takes up a whole lane."></canvas></article>
+      <article><h2>Everybody adjusts</h2><p class="score"><span><b id="n1">0</b> through</span><span><b id="w1">0</b> s average wait</span><span id="q1"></span></p><canvas id="r1" role="img" aria-label="The same road with the same vehicles. They fill any gap that fits, and bikes work their way to the front."></canvas></article>
+    </div>
+    <form class="desk" id="desk">
+      <fieldset><legend>Traffic</legend><label><input type="radio" name="mix" value="bikes" checked><span>Mostly bikes</span></label><label><input type="radio" name="mix" value="cars"><span>Mostly cars</span></label><label><input type="radio" name="mix" value="buses"><span>Many buses</span></label></fieldset>
+      <button type="button" class="go" id="run">Pause</button>
+      <button type="button" id="cow" aria-pressed="false">Cow</button>
+      <button type="button" id="horn" aria-pressed="false">Horns</button>
+      <button type="button" id="again">Start again</button>
+      <label class="busy"><span>How busy</span><input type="range" name="flow" min="1500" max="6500" step="250" value="6000"></label>
+    </form>
+    <p class="sr" id="heard" role="status"></p>
+  </section>
+  <section class="tell">
+    <h2>What to try</h2>
+    <div class="cols">
+      <p><b>Watch a red light.</b> On the adjusting road the bikes slip between the cars and collect at the front. On the other road a bike waits in line like a car.</p>
+      <p><b>Make it less busy.</b> Below about 3,000 vehicles an hour, the two roads do almost the same. Adjusting only pays when the road is full.</p>
+      <p><b>Fill it with buses.</b> A bus has nowhere to squeeze, so there is less to gain.</p>
+      <p><b>Put a cow on the road.</b> Tap either road and a cow sits down in the same place on both.</p>
+    </div>
+  </section>
+  <section class="tell">
+    <h2>Twenty minutes, ten times over</h2>
+    <p class="wide">I ran both roads for twenty minutes with ten different streams of traffic. These are the averages.</p>
+    <div class="table"><table>
+      <thead><tr><th scope="col">Traffic</th><th scope="col">Lanes: through</th><th scope="col">wait</th><th scope="col">Adjusting: through</th><th scope="col">wait</th></tr></thead>
+      <tbody id="table"></tbody>
+    </table></div>
+    <p class="wide">I expected somebody to pay for it, probably the buses. In this model nobody does. When the road is full, every kind of vehicle waits less on the adjusting road.</p>
+  </section>
+  <section class="tell last">
+    <h2>Before you quote this at a policeman</h2>
+    <div class="cols">
+      <p>This is a toy. Every driver here sees everything, never gets angry and always leaves room to brake. No two vehicles touch. Real gaps are smaller and real people get hurt in them.</p>
+      <p>There are no people crossing, no turns, no potholes and nobody driving on the wrong side. Any of those could change the answer.</p>
+      <p>The lane road is strict to the point of silliness: a bike gets a lane as wide as a bus. A road with its own bike lane would be a fairer rival, and I have not built it.</p>
+      <p>Real roads have been measured properly. One <a href="https://www.jstage.jst.go.jp/article/easts/15/0/15_2678/_article/-char/en">2024 study filmed a junction in Ahmedabad from drones</a> and found that the more autos there are, the more vehicles get through a green light. I read its summary, not the full paper.</p>
+    </div>
+    <p class="end">Made by <a href="https://github.com/TringyTrongy">Viswes</a>. <a href="https://github.com/TringyTrongy/swalpa-adjust">Code and tests on GitHub</a>.</p>
+  </section>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
