@@ -18,18 +18,19 @@
 <body>
 <main>
   <section class="stage">
-    <header><h1>Swalpa adjust <span lang="kn">ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್</span></h1><p id="lead">The same traffic, the same signal, two ways to drive.</p></header>
+    <header><h1>Swalpa adjust <span lang="kn">ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್</span></h1><p id="lead"><b id="big"></b><span id="rest"></span></p><p class="mean">“Adjust a little”, in Kannada and English. <span>Same traffic, same signal, three times faster than life.</span></p></header>
     <div class="roads">
-      <article><h2>Everybody keeps a lane</h2><p class="score"><span><b id="n0">0</b> through</span><span><b id="w0">0</b> s average wait</span><span id="q0"></span></p><canvas id="r0" role="img" aria-label="A three lane road at a signal. Every vehicle, even a bike, takes up a whole lane."></canvas></article>
-      <article><h2>Everybody adjusts</h2><p class="score"><span><b id="n1">0</b> through</span><span><b id="w1">0</b> s average wait</span><span id="q1"></span></p><canvas id="r1" role="img" aria-label="The same road with the same vehicles. They fill any gap that fits, and bikes work their way to the front."></canvas></article>
+      <article><h2>Keeping lanes</h2><p class="score"><span><b id="n0">0</b> through</span><span><b id="w0">0</b> s wait</span><span><b id="q0">0</b> behind</span></p><canvas id="r0" role="img" aria-label="A three lane road at a signal. Every vehicle, even a bike, takes up a whole lane."></canvas></article>
+      <article><h2>Adjusting</h2><p class="score"><span><b id="n1">0</b> through</span><span><b id="w1">0</b> s wait</span><span><b id="q1">0</b> behind</span></p><canvas id="r1" role="img" aria-label="The same road with the same vehicles. They fill any gap that fits, and bikes work their way to the front."></canvas></article>
     </div>
     <form class="desk" id="desk">
       <fieldset><legend>Traffic</legend><label><input type="radio" name="mix" value="bikes" checked><span>Mostly bikes</span></label><label><input type="radio" name="mix" value="cars"><span>Mostly cars</span></label><label><input type="radio" name="mix" value="buses"><span>Many buses</span></label></fieldset>
       <button type="button" class="go" id="run">Pause</button>
       <button type="button" id="cow" aria-pressed="false">Cow</button>
+      <button type="button" id="skip">Next signal</button>
       <button type="button" id="horn" aria-pressed="false">Horns</button>
-      <button type="button" id="again">Start again</button>
-      <label class="busy"><span>How busy</span><input type="range" name="flow" min="1500" max="6500" step="250" value="6000"></label>
+      <button type="button" id="again">Restart</button>
+      <label class="busy"><span>How busy</span><input type="range" name="flow" min="1500" max="6500" step="250" value="6000"><b id="rate" aria-hidden="true"></b></label>
     </form>
     <p class="sr" id="heard" role="status"></p>
   </section>
@@ -39,17 +40,18 @@
       <p><b>Watch a red light.</b> On the adjusting road the bikes slip between the cars and collect at the front. On the other road a bike waits in line like a car.</p>
       <p><b>Make it less busy.</b> Below about 3,000 vehicles an hour, the two roads do almost the same. Adjusting only pays when the road is full.</p>
       <p><b>Fill it with buses.</b> A bus has nowhere to squeeze, so there is less to gain.</p>
-      <p><b>Put a cow on the road.</b> Tap either road and a cow sits down in the same place on both.</p>
+      <p><b>Put a cow on the road.</b> Tap either road and a cow sits down in the same place on both, as soon as there is a gap.</p>
     </div>
   </section>
   <section class="tell">
     <h2>Twenty minutes, ten times over</h2>
     <p class="wide">I ran both roads for twenty minutes with ten different streams of traffic. These are the averages.</p>
     <div class="table"><table>
-      <thead><tr><th scope="col">Traffic</th><th scope="col">Lanes: through</th><th scope="col">wait</th><th scope="col">Adjusting: through</th><th scope="col">wait</th></tr></thead>
+      <thead><tr><th scope="col">Traffic</th><th scope="col">Lanes: through</th><th scope="col">Lanes: wait</th><th scope="col">Adjusting: through</th><th scope="col">Adjusting: wait</th></tr></thead>
       <tbody id="table"></tbody>
     </table></div>
     <p class="wide">I expected somebody to pay for it, probably the buses. In this model nobody does. When the road is full, every kind of vehicle waits less on the adjusting road.</p>
+    <p class="wide">The wait in this table is for everybody who arrived in the twenty minutes, however long it took them to get through. The live score above only knows about those already through, so it is kinder to the lane road.</p>
   </section>
   <section class="tell last">
     <h2>Before you quote this at a policeman</h2>

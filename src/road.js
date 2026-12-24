@@ -10,8 +10,12 @@ const safe = (gap, lead) => (gap <= 0 ? 0 : Math.max(0, -BRAKE * REACT + Math.sq
 
 export class Road {
   constructor(lanes) { this.lanes = lanes; this.cars = []; this.wait = []; this.time = 0; this.through = 0; this.people = 0; this.delay = 0; this.cow = null; this.by = {}; }
-  /** Sit a cow at x, y. It stays until it is moved. Returns false if somebody is standing there. */
-  sit(x, y) { if (x === null) { this.cow = null; return true; } const c = { x: x + 1.1, y, l: 2.2, w: 1.1, v: 0, cow: true }; if (this.cars.some((o) => o.x > c.x - c.l - 1 && o.x - o.l < c.x + 0.5 && Math.abs(o.y - y) < (o.w + c.w) / 2 + 0.2)) return false; this.cow = c; return true; }
+  /** Is there room for a cow at x, y, and time for whoever is coming to stop? */
+  free(x, y) { return !this.cars.some((o) => o.x > x - 2.6 - o.v * o.v / 8 && o.x - o.l < x + 1.6 && Math.min(Math.abs(o.y - y), Math.abs(o.goal - y)) < (o.w + 1.1) / 2 + 0.6); }
+  /** Sit a cow at x, y. It stays until it is moved, or taken away with null. Returns false if somebody is standing there. */
+  sit(x, y) { if (x === null) { this.cow = null; return true; } if (!this.free(x, y)) return false; this.cow = { x: x + 1.1, y, l: 2.2, w: 1.1, v: 0, cow: true }; return true; }
+  /** Everybody who has arrived and is still behind the line, on the road or in the queue to get on it. */
+  get behind() { return this.cars.filter((c) => c.x < 0).length + this.wait.filter((a) => a.at <= this.time).length; }
   get green() { return this.time % CYCLE < GREEN; }
   add(a) { this.wait.push(a); }
   /** Room needed at the side: less when slow. */
@@ -36,10 +40,10 @@ export class Road {
     this.enter(); const list = this.all().sort((a, b) => b.x - a.x);
     for (const c of list) { if (c === this.cow) continue;
       c.think -= dt; let here = this.allowed(c, c.goal, list);
-      if (c.think <= 0 && here < c.v0 * 0.9) { c.think = 0.4 + 0.3 * c.place; let best = c.goal, top = here + (this.lanes ? 1.2 : 0.35); for (const y of this.spots(c)) { if (y === c.goal || !this.clear(c, y, list)) continue; const v = this.allowed(c, y, list) - Math.abs(y - c.y) * 0.12; if (v > top) { top = v; best = y; } } c.goal = best; here = this.allowed(c, best, list); }
+      if (c.think <= 0 && here < c.v0 * 0.9) { c.think = 0.4 + 0.3 * c.place; let best = c.goal, top = here + 0.35; for (const y of this.spots(c)) { if (y === c.goal || !this.clear(c, y, list)) continue; const v = this.allowed(c, y, list) - Math.abs(y - c.y) * 0.12; if (v > top) { top = v; best = y; } } c.goal = best; here = this.allowed(c, best, list); }
       const v = Math.min(here, this.allowed(c, c.y, list), c.v0); c.v = Math.max(0, Math.min(v, c.v + c.a * dt), c.v - 8 * dt > v ? c.v - 8 * dt : 0);
-      c.px = c.x; c.py = c.y; const was = c.x; c.x += c.v * dt; const go = Math.min(c.side, 0.12 + c.v * 0.35) * dt, d = Math.max(-go, Math.min(go, c.goal - c.y)); if (d && this.clear(c, c.y + d, list) && this.allowed(c, c.y + d, list) + 0.4 >= c.v) c.y += d; else if (d) c.goal = this.lanes ? (Math.min(2, Math.floor(c.y / LANE)) + 0.5) * LANE : c.y; c.turn = d / dt;
-      if (was <= 0 && c.x > 0) { this.through++; this.people += c.people; const late = this.time - c.at - -START / c.v0, b = (this.by[c.kind] ??= { n: 0, late: 0 }); this.delay += late; b.n++; b.late += late; }
+      c.px = c.x; c.py = c.y; const was = c.x; c.x += c.v * dt; const go = Math.min(c.side, 0.12 + c.v * 0.35) * dt, d = Math.max(-go, Math.min(go, c.goal - c.y)); const open = d && this.clear(c, this.lanes ? c.goal : c.y + d, list), slow = d && this.allowed(c, c.y + d, list) + 0.4 < c.v, y0 = c.y; if (open && !slow) c.y += d; else if (d && !open) c.goal = this.lanes ? (Math.min(2, Math.floor(c.y / LANE)) + 0.5) * LANE : c.y; c.turn = (c.y - y0) / dt;
+      if (was <= 0 && c.x > 0) { this.through++; this.people += c.people; const late = this.time - c.at - (-START - c.l) / c.v0, b = (this.by[c.kind] ??= { n: 0, late: 0 }); this.delay += late; b.n++; b.late += late; }
     }
     this.cars = this.cars.filter((c) => c.x - c.l < END); this.time += dt;
   }

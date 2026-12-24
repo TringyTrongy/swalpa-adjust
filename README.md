@@ -14,11 +14,13 @@ Twenty minutes on each road, ten different streams of traffic, averages:
 
 | Traffic | Lanes: through | wait | Adjusting: through | wait |
 |---|---|---|---|---|
-| Mostly bikes, 3,000 an hour | 978 | 14 s | 978 | 12 s |
-| Mostly bikes, 6,000 an hour | 1,661 | 99 s | 1,941 | 15 s |
-| Mostly cars, 6,000 an hour | 1,453 | 161 s | 1,787 | 63 s |
-| Many buses, 6,000 an hour | 1,160 | 248 s | 1,290 | 208 s |
-| Mostly bikes, 4,500 an hour, one cow | 1,393 | 50 s | 1,446 | 18 s |
+| Mostly bikes, 3,000 an hour | 978 | 14 s | 978 | 13 s |
+| Mostly bikes, 6,000 an hour | 1,664 | 118 s | 1,941 | 16 s |
+| Mostly cars, 6,000 an hour | 1,454 | 219 s | 1,797 | 69 s |
+| Many buses, 6,000 an hour | 1,161 | 426 s | 1,292 | 322 s |
+| Mostly bikes, 4,500 an hour, one cow | 1,413 | 44 s | 1,445 | 19 s |
+
+"Through" is how many crossed the line in the twenty minutes. "Wait" is the average for everybody who arrived in them, however long it took.
 
 On a quiet road it hardly matters. On a full one, adjusting gets more through, and every kind of vehicle waits less. I expected the buses to pay for it. In this model they do not.
 
@@ -28,6 +30,7 @@ On a quiet road it hardly matters. On a full one, adjusting gets more through, a
 
 - The road is 10.5 m wide, with a signal that is green for 25 seconds in every 60.
 - Every driver goes as fast as they can while still being able to stop behind whatever is ahead. They need more room at the side when they go faster.
+- Both roads use the same rules and the same patience. The only difference is where a driver may go.
 - When something slows them down they look for a better place. On one road that means the next lane. On the other it means any gap up to 3 metres away.
 - Nobody moves sideways if it would touch somebody or cut up somebody coming from behind.
 
@@ -37,11 +40,12 @@ On a quiet road it hardly matters. On a full one, adjusting gets more through, a
 - Every driver sees everything and leaves room to brake. Real gaps are smaller, and real people get hurt in them. The model says nothing about safety.
 - No people crossing, no turns, no potholes, nobody on the wrong side.
 - The lane road gives a bike a lane as wide as a bus. A road with a bike lane would be a fairer rival. I have not built it.
+- With a cow in the way, some drivers on the lane road get caught between two lanes while they wait to move over.
 - Not tested yet on a real phone or with a screen reader.
 
 ## Tests
 
-`npm test` runs 10 checks: nobody touches, nobody leaves the road, nobody runs the red light after its first two seconds, both roads get the same traffic, nobody disappears, and a cow never jams a road for good. That last one failed at first: drivers who had "stopped" were still doing a millionth of a metre a second, so everybody politely waited for them, for ever.
+`npm test` runs 11 checks: nobody touches, nobody leaves the road, nobody runs the red light after its first two seconds, both roads get the same traffic, nobody disappears, and a cow can sit down in moving traffic without being hit or jamming the road for good. That one failed at first: drivers who had "stopped" were still doing a millionth of a metre a second, so everybody politely waited for them, for ever.
 
 ## Run it
 
